@@ -156,6 +156,12 @@ h2{font-size:clamp(2rem,4.8vw,3.2rem);letter-spacing:-.03em;line-height:1.1;marg
 .mdx:hover{border-color:var(--acc)}
 .mdn{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute)}
 body.lock{overflow:hidden}
+/* rainbow curtain between sections */
+.cur{position:fixed;inset:0;z-index:80;display:flex;pointer-events:none}
+.cur i{flex:1;transform:scaleY(0);transform-origin:bottom;transition:transform .55s cubic-bezier(.7,0,.2,1);transition-delay:calc(var(--k)*.06s)}
+.cur i:nth-child(1){--k:0;background:#2563eb}.cur i:nth-child(2){--k:1;background:#7c3aed}.cur i:nth-child(3){--k:2;background:#db2777}.cur i:nth-child(4){--k:3;background:#ea580c}.cur i:nth-child(5){--k:4;background:#16a34a}.cur i:nth-child(6){--k:5;background:var(--bg)}
+.cur.on i{transform:scaleY(1)}.cur.out i{transform-origin:top}
+.cur.on{pointer-events:auto}
 @media(max-width:560px){.mdb{padding:22px}}
 footer{text-align:center;color:var(--mute);padding:30px 0 40px;font-size:.9rem}
 @media(max-width:860px){.hero,.about{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.links{display:none}}
@@ -164,6 +170,7 @@ footer{text-align:center;color:var(--mute);padding:30px 0 40px;font-size:.9rem}
 </head>
 <body>
 <div id="bar"></div>
+<div class="cur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i><i></i><canvas id="dots"></canvas></div>
 <nav>
   <span class="logo">parth<b>.</b></span>
@@ -345,6 +352,12 @@ r.innerHTML=rp.slice(0,6).map(function(x,i){return'<a href="'+esc(x.html_url)+'"
 var d=null;try{d=JSON.parse(sessionStorage.getItem("gh-parth"))}catch(e){}
 if(d&&d.u&&d.p)return draw(d);
 Promise.all([get("https://api.github.com/users/"+U),get("https://api.github.com/users/"+U+"/repos?sort=pushed&per_page=30")]).then(function(a){d={u:a[0],p:a[1]};try{sessionStorage.setItem("gh-parth",JSON.stringify(d))}catch(e){}draw(d)}).catch(fail)})();
+/* rainbow curtain: section-to-section transition */
+(function(){var cu=document.querySelector(".cur"),busy=false,RMc=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function goTo(t,h){if(busy)return;if(RMc){t.scrollIntoView();history.replaceState(null,"",h);return}
+busy=true;cu.classList.remove("out");cu.classList.add("on");
+setTimeout(function(){t.scrollIntoView({behavior:"instant",block:"start"});history.replaceState(null,"",h);cu.classList.remove("on");cu.classList.add("out");setTimeout(function(){cu.classList.remove("out");busy=false},900)},800)}
+document.addEventListener("click",function(e){var a=e.target.closest('a[href^="#"]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;var h=a.getAttribute("href"),t=h.length>1&&document.getElementById(h.slice(1));if(!t)return;e.preventDefault();goTo(t,h)})})();
 var R=["Full Stack Developer","React Developer","Java Developer","Problem Solver"],ri=0,re=$("rot");
 setInterval(function(){ri=(ri+1)%R.length;var s=document.createElement("span");s.textContent=R[ri];s.style.transform="translateY(100%)";re.appendChild(s);var o=re.firstChild;
 requestAnimationFrame(function(){requestAnimationFrame(function(){o.style.transform="translateY(-100%)";s.style.transform="none"})});setTimeout(function(){if(o.parentNode)re.removeChild(o)},700)},2400);
