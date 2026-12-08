@@ -338,7 +338,8 @@ else if(e.key==="Tab"){var f=mb.querySelectorAll("a,button");if(!f.length)return
 (function(){var s=$("ghs"),r=$("ghr"),U="parthsharma9259";
 function get(u){return fetch(u).then(function(x){if(!x.ok)throw 0;return x.json()})}
 function fail(){s.innerHTML='<p class="gl">Couldn’t reach GitHub right now.</p><a class="btn sm" href="https://github.com/'+U+'" target="_blank" rel="noopener">Open GitHub ↗</a>'}
-function draw(d){var rp=d.p.filter(function(x){return!x.fork}),st=rp.reduce(function(a,x){return a+x.stargazers_count},0);
+function draw(d){var HIDE=/java[\s_-]*practice|bank[\s_-]*(management|mngt|mgmt|manag)/i;
+var rp=d.p.filter(function(x){return!x.fork&&!HIDE.test(x.name)}),st=rp.reduce(function(a,x){return a+x.stargazers_count},0);
 s.innerHTML='<img src="'+esc(d.u.avatar_url)+'" alt="" width="96" height="96"><h3>'+esc(d.u.name||U)+'</h3><p>@'+esc(d.u.login||U)+'</p><div class="gst"><div><b>'+d.u.public_repos+'</b><span>Repos</span></div><div><b>'+d.u.followers+'</b><span>Followers</span></div><div><b>'+st+'</b><span>Stars</span></div></div><a class="btn pri sm" href="https://github.com/'+U+'" target="_blank" rel="noopener">Follow ↗</a>';
 r.innerHTML=rp.slice(0,6).map(function(x,i){return'<a href="'+esc(x.html_url)+'" target="_blank" rel="noopener" style="animation-delay:'+(i*.07)+'s"><div><b>'+esc(x.name)+'</b><small>'+esc(x.description||"No description yet")+'</small></div><em>'+esc(x.language||"—")+' · ★ '+x.stargazers_count+'</em></a>'}).join("")||'<p class="gl">No public repos yet.</p>'}
 var d=null;try{d=JSON.parse(sessionStorage.getItem("gh-parth"))}catch(e){}
